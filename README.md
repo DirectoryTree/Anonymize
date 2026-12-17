@@ -29,8 +29,8 @@
 
 ## Requirements
 
-- PHP >= 8.2
-- Laravel >= 11
+- Laravel 12 with PHP 8.2 or later
+- Laravel 13 with PHP 8.3 or later
 
 ## Installation
 
