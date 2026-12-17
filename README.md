@@ -83,18 +83,20 @@ Attributes that are not defined in the `getAnonymizedAttributes()` will not be a
 Somewhere within your application, enable anonymization:
 
 > [!note]
-> This is typically done within a service provider or middleware, and controlled with a session variable.
+> Use middleware after Laravel starts the session when the setting depends on the current user. To enable anonymization for every request, call `Anonymize::enable()` during application boot.
 
 ```php
 use DirectoryTree\Anonymize\Facades\Anonymize;
 
-class AppServiceProvider extends ServiceProvider
+class AnonymizeResponse
 {
-    public function boot(): void
+    public function handle($request, \Closure $next)
     {
-        if (session('anonymize')) {
+        if ($request->session()->get('anonymize')) {
             Anonymize::enable();
         }
+
+        return $next($request);
     }
 }
 ```
