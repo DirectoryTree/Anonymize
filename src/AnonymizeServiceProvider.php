@@ -15,7 +15,7 @@ class AnonymizeServiceProvider extends ServiceProvider implements DeferrableProv
      */
     public function register(): void
     {
-        $this->app->singleton(AnonymizeManager::class, static fn (Application $app): AnonymizeManager => (
+        $this->app->scoped(AnonymizeManager::class, static fn (Application $app): AnonymizeManager => (
             new AnonymizeManager($app->bound(Generator::class) ? $app->make(Generator::class) : Factory::create())
         ));
     }

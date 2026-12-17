@@ -29,8 +29,8 @@
 
 ## Requirements
 
-- PHP >= 8.2
-- Laravel >= 11
+- Laravel 12 with PHP 8.2 or later
+- Laravel 13 with PHP 8.3 or later
 
 ## Installation
 
@@ -80,28 +80,50 @@ Attributes that are not defined in the `getAnonymizedAttributes()` will not be a
 
 ### Enable Anonymization
 
-Somewhere within your application, enable anonymization:
+Anonymization is disabled by default. Call `Anonymize::enable()` to turn it on for the current request or queued job.
 
-> [!note]
-> This is typically done within a service provider or middleware, and controlled with a session variable.
+If the setting depends on the current user's session, enable it in middleware after Laravel starts the session.
 
 ```php
 use DirectoryTree\Anonymize\Facades\Anonymize;
 
-class AppServiceProvider extends ServiceProvider
+class AnonymizeResponse
 {
-    public function boot(): void
+    public function handle($request, \Closure $next)
     {
-        if (session('anonymize')) {
+        if ($request->session()->get('anonymize')) {
             Anonymize::enable();
         }
+
+        return $next($request);
     }
 }
 ```
 
+### Enabling Anonymization by Default
+
+To enable anonymization for every request and queued job, add a `resolving()` callback in `AppServiceProvider::register()`.
+
+```php
+use DirectoryTree\Anonymize\AnonymizeManager;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->resolving(AnonymizeManager::class, function (AnonymizeManager $manager) {
+            $manager->enable();
+        });
+    }
+}
+```
+
+A worker may boot your application once and handle many requests or jobs. Calling `Anonymize::enable()` in `boot()` only affects the first manager. The callback runs each time Laravel creates a new manager, so calling `Anonymize::disable()` only affects the current request or job.
+
 ### Controlling Anonymization
 
-Control anonymization across your application using the `Anonymize` facade:
+Use the `Anonymize` facade to change or check the current setting.
 
 ```php
 use DirectoryTree\Anonymize\Facades\Anonymize;
